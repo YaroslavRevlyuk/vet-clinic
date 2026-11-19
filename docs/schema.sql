@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS owners CASCADE;
 DROP TABLE IF EXISTS service_categories CASCADE;
 DROP TABLE IF EXISTS vets CASCADE;
 DROP TABLE IF EXISTS specializations CASCADE;
+DROP TABLE IF EXISTS vaccinations CASCADE;
 DROP TABLE IF EXISTS breeds CASCADE;
 DROP TABLE IF EXISTS species CASCADE;
 
@@ -63,6 +64,14 @@ CREATE TABLE service_categories (
     name VARCHAR(100) NOT NULL UNIQUE
 );
 
+CREATE TABLE vaccinations (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    description VARCHAR(300) NOT NULL,
+    validity_period_days INTEGER NOT NULL,
+    CONSTRAINT uq_vaccinations_description UNIQUE (description),
+    CONSTRAINT chk_vaccinations_validity CHECK (validity_period_days > 0)
+);
+
 CREATE TABLE owners (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     full_name VARCHAR(200) NOT NULL,
@@ -75,6 +84,7 @@ CREATE TABLE pets (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     owner_id INTEGER NOT NULL,
     breed_id INTEGER,
+    vaccination_id INTEGER,
     name VARCHAR(100) NOT NULL,
     birth_date DATE,
     weight NUMERIC(5, 2),
@@ -84,6 +94,9 @@ CREATE TABLE pets (
         ON DELETE RESTRICT,
     CONSTRAINT fk_pets_breed
         FOREIGN KEY (breed_id) REFERENCES breeds (id)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_pets_vaccination
+        FOREIGN KEY (vaccination_id) REFERENCES vaccinations (id)
         ON DELETE SET NULL,
     CONSTRAINT chk_pets_weight CHECK (weight IS NULL OR weight > 0)
 );
@@ -140,6 +153,7 @@ CREATE INDEX idx_breeds_species ON breeds (species_id);
 CREATE INDEX idx_vets_specialization ON vets (specialization_id);
 CREATE INDEX idx_pets_owner ON pets (owner_id);
 CREATE INDEX idx_pets_breed ON pets (breed_id);
+CREATE INDEX idx_pets_vaccination ON pets (vaccination_id);
 CREATE INDEX idx_services_category ON services (category_id);
 CREATE INDEX idx_appointments_pet ON appointments (pet_id);
 CREATE INDEX idx_appointments_vet ON appointments (vet_id);

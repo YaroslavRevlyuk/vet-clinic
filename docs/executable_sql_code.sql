@@ -19,6 +19,12 @@ INSERT INTO specializations (name, description) VALUES
   ('Хирург', 'Операции, хирургические вмешательства'),
   ('Стоматолог', 'Стоматологические процедуры');
 
+INSERT INTO vaccinations (description, validity_period_days) VALUES
+  ('Вакцинация от бешенства', 365),
+  ('Комплексная вакцинация (чума, энтерит, гепатит)', 365),
+  ('Вакцинация от лептоспироза', 365),
+  ('Вакцинация от микроспории', 365);
+
 INSERT INTO service_categories (name) VALUES
   ('Осмотр'),
   ('Вакцинация'),
@@ -30,17 +36,17 @@ INSERT INTO owners (full_name, address, email, phone) VALUES
   ('Петрова Анна Сергеевна', 'ул. Пушкина, 10', 'petrova@mail.ru', '+7-900-222-33-44'),
   ('Сидоров Пётр Алексеевич', NULL, NULL, '+7-900-333-44-55');
 
-INSERT INTO pets (owner_id, breed_id, name, birth_date, weight, notes) VALUES
-  (1, 1, 'Шарик', '2020-05-15', 30.5, 'Дружелюбный'),
-  (1, 4, 'Мурка', '2021-08-20', 4.2, 'Пушистая'),
-  (2, 5, 'Барсик', '2022-03-10', 3.8, 'Без шерсти'),
-  (3, 2, 'Рекс', '2019-11-05', 35.0, 'Служебная'),
-  (1, NULL, 'Бобик', '2023-01-01', 15.0, 'Дворняжка, порода неизвестна');
+INSERT INTO pets (owner_id, breed_id, vaccination_id, name, birth_date, weight, notes) VALUES
+  (1, 1, 2, 'Шарик', '2020-05-15', 30.5, 'Дружелюбный'),
+  (1, 4, 2, 'Мурка', '2021-08-20', 4.2, 'Пушистая'),
+  (2, 5, NULL, 'Барсик', '2022-03-10', 3.8, 'Без шерсти'),
+  (3, 2, 1, 'Рекс', '2019-11-05', 35.0, 'Служебная'),
+  (1, NULL, NULL, 'Бобик', '2023-01-01', 15.0, 'Дворняжка, порода неизвестна');
 
-INSERT INTO vets (full_name, address, email, phone, specialization_id, hire_date) VALUES
-  ('Смирнова Ольга Викторовна', 'ул. Гагарина, 5', 'smirnova@vet.ru', '+7-900-444-55-66', 1, '2018-03-01'),
-  ('Кузнецов Андрей Петрович', NULL, NULL, '+7-900-555-66-77', 2, '2020-07-15'),
-  ('Попова Мария Игоревна', 'ул. Мира, 20', 'popova@vet.ru', '+7-900-666-77-88', 1, '2021-09-01');
+INSERT INTO vets (full_name, specialization_id, email, phone) VALUES
+  ('Смирнова Ольга Викторовна', 1, 'smirnova@vet.ru', '+7-900-444-55-66'),
+  ('Кузнецов Андрей Петрович', 2, NULL, '+7-900-555-66-77'),
+  ('Попова Мария Игоревна', 1, 'popova@vet.ru', '+7-900-666-77-88');
 
 INSERT INTO services (name, category_id, price, duration_minutes, description) VALUES
   ('Общий осмотр', 1, 800.00, 30, 'Комплексный осмотр питомца'),
