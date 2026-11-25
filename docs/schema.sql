@@ -1,6 +1,7 @@
 DROP TABLE IF EXISTS appointment_services CASCADE;
 DROP TABLE IF EXISTS appointments CASCADE;
 DROP TABLE IF EXISTS services CASCADE;
+DROP TABLE IF EXISTS pet_vaccinations CASCADE;
 DROP TABLE IF EXISTS pets CASCADE;
 DROP TABLE IF EXISTS owners CASCADE;
 DROP TABLE IF EXISTS service_categories CASCADE;
@@ -84,7 +85,6 @@ CREATE TABLE pets (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     owner_id INTEGER NOT NULL,
     breed_id INTEGER,
-    vaccination_id INTEGER,
     name VARCHAR(100) NOT NULL,
     birth_date DATE,
     weight NUMERIC(5, 2),
@@ -95,10 +95,26 @@ CREATE TABLE pets (
     CONSTRAINT fk_pets_breed
         FOREIGN KEY (breed_id) REFERENCES breeds (id)
         ON DELETE SET NULL,
-    CONSTRAINT fk_pets_vaccination
-        FOREIGN KEY (vaccination_id) REFERENCES vaccinations (id)
-        ON DELETE SET NULL,
     CONSTRAINT chk_pets_weight CHECK (weight IS NULL OR weight > 0)
+);
+
+CREATE TABLE pet_vaccinations (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    pet_id INTEGER NOT NULL,
+    vaccination_id INTEGER NOT NULL,
+    administered_at DATE NOT NULL,
+    expires_at DATE,
+    CONSTRAINT fk_pet_vaccinations_pet
+        FOREIGN KEY (pet_id) REFERENCES pets (id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_pet_vaccinations_vaccination
+        FOREIGN KEY (vaccination_id) REFERENCES vaccinations (id)
+        ON DELETE RESTRICT,
+    CONSTRAINT uq_pet_vaccinations_pet_vaccination_date
+        UNIQUE (pet_id, vaccination_id, administered_at),
+    CONSTRAINT chk_pet_vaccinations_expires CHECK (
+        expires_at IS NULL OR expires_at >= administered_at
+    )
 );
 
 CREATE TABLE services (
@@ -153,7 +169,8 @@ CREATE INDEX idx_breeds_species ON breeds (species_id);
 CREATE INDEX idx_vets_specialization ON vets (specialization_id);
 CREATE INDEX idx_pets_owner ON pets (owner_id);
 CREATE INDEX idx_pets_breed ON pets (breed_id);
-CREATE INDEX idx_pets_vaccination ON pets (vaccination_id);
+CREATE INDEX idx_pet_vaccinations_pet ON pet_vaccinations (pet_id);
+CREATE INDEX idx_pet_vaccinations_vaccination ON pet_vaccinations (vaccination_id);
 CREATE INDEX idx_services_category ON services (category_id);
 CREATE INDEX idx_appointments_pet ON appointments (pet_id);
 CREATE INDEX idx_appointments_vet ON appointments (vet_id);

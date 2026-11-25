@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VetClinic.Domain\VetClinic.Domain.csproj" />
+    <ProjectReference Include="..\VetClinic.Infrastructure\VetClinic.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -5,8 +5,26 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:VetClinic.Wpf"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Ветклиника - Питомцы" Height="450" Width="800">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button x:Name="BtnLoadPets" Content="Загрузить питомцев" Width="150" Height="30" Click="BtnLoadPets_Click"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="1" x:Name="PetsGrid" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Кличка" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Вес" Binding="{Binding Weight}" Width="100"/>
+                <DataGridTextColumn Header="Владелец" Binding="{Binding Owner.FullName}" Width="200"/>
+                <DataGridTextColumn Header="Порода" Binding="{Binding Breed.Name}" Width="150"/>
+                <DataGridTextColumn Header="Дата рождения" Binding="{Binding BirthDate, StringFormat=\{0:dd.MM.yyyy\}}" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
     </Grid>
 </Window>

@@ -22,6 +22,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Pet> Pets { get; set; }
 
+    public virtual DbSet<PetVaccination> PetVaccinations { get; set; }
+
     public virtual DbSet<Service> Services { get; set; }
 
     public virtual DbSet<ServiceCategory> ServiceCategories { get; set; }
@@ -29,6 +31,8 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<Specialization> Specializations { get; set; }
 
     public virtual DbSet<Species> Species { get; set; }
+
+    public virtual DbSet<Vaccination> Vaccinations { get; set; }
 
     public virtual DbSet<Vet> Vets { get; set; }
 
@@ -203,6 +207,36 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("fk_pets_owner");
         });
 
+        modelBuilder.Entity<PetVaccination>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pet_vaccinations_pkey");
+
+            entity.ToTable("pet_vaccinations");
+
+            entity.HasIndex(e => e.PetId, "idx_pet_vaccinations_pet");
+
+            entity.HasIndex(e => e.VaccinationId, "idx_pet_vaccinations_vaccination");
+
+            entity.HasIndex(e => new { e.PetId, e.VaccinationId, e.AdministeredAt }, "uq_pet_vaccinations_pet_vaccination_date").IsUnique();
+
+            entity.Property(e => e.Id)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("id");
+            entity.Property(e => e.AdministeredAt).HasColumnName("administered_at");
+            entity.Property(e => e.ExpiresAt).HasColumnName("expires_at");
+            entity.Property(e => e.PetId).HasColumnName("pet_id");
+            entity.Property(e => e.VaccinationId).HasColumnName("vaccination_id");
+
+            entity.HasOne(d => d.Pet).WithMany(p => p.PetVaccinations)
+                .HasForeignKey(d => d.PetId)
+                .HasConstraintName("fk_pet_vaccinations_pet");
+
+            entity.HasOne(d => d.Vaccination).WithMany(p => p.PetVaccinations)
+                .HasForeignKey(d => d.VaccinationId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_pet_vaccinations_vaccination");
+        });
+
         modelBuilder.Entity<Service>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("services_pkey");
@@ -277,6 +311,23 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Name)
                 .HasMaxLength(100)
                 .HasColumnName("name");
+        });
+
+        modelBuilder.Entity<Vaccination>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("vaccinations_pkey");
+
+            entity.ToTable("vaccinations");
+
+            entity.HasIndex(e => e.Description, "uq_vaccinations_description").IsUnique();
+
+            entity.Property(e => e.Id)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("id");
+            entity.Property(e => e.Description)
+                .HasMaxLength(300)
+                .HasColumnName("description");
+            entity.Property(e => e.ValidityPeriodDays).HasColumnName("validity_period_days");
         });
 
         modelBuilder.Entity<Vet>(entity =>

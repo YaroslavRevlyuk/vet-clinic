@@ -24,4 +24,6 @@ public partial class Pet
     public virtual Breed? Breed { get; set; }
 
     public virtual Owner Owner { get; set; } = null!;
+
+    public virtual ICollection<PetVaccination> PetVaccinations { get; set; } = new List<PetVaccination>();
 }
