@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/VetClinic.Api/VetClinic.Api.csproj" />
+    <Project Path="src/VetClinic.Contracts/VetClinic.Contracts.csproj" />
     <Project Path="src/VetClinic.Domain/VetClinic.Domain.csproj" />
     <Project Path="src/VetClinic.Infrastructure/VetClinic.Infrastructure.csproj" />
     <Project Path="src/VetClinic.Wpf/VetClinic.Wpf.csproj" />

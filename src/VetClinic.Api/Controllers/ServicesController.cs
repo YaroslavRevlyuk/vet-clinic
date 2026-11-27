@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Infrastructure.Data;
-using VetClinic.Infrastructure.Models;
+using VetClinic.Contracts.Models;
 
 namespace VetClinic.Api.Controllers;
 
@@ -13,5 +13,10 @@ public class ServicesController : ControllerBase
     public ServicesController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll() => Ok(await _db.Services.ToListAsync());
+    public async Task<IActionResult> GetAll()
+    {
+        var services = await _db.Services.ToListAsync();
+        var result = services.Select(s => new ServiceDto { Id = s.Id, Name = s.Name, Price = s.Price });
+        return Ok(result);
+    }
 }

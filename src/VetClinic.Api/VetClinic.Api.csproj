@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\VetClinic.Domain\VetClinic.Domain.csproj" />
     <ProjectReference Include="..\VetClinic.Infrastructure\VetClinic.Infrastructure.csproj" />
+    <ProjectReference Include="..\VetClinic.Contracts\VetClinic.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

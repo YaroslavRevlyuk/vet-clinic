@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Infrastructure.Data;
-using VetClinic.Infrastructure.Models;
+using VetClinic.Contracts.Models;
 
 namespace VetClinic.Api.Controllers;
 
@@ -13,5 +13,10 @@ public class BreedsController : ControllerBase
     public BreedsController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll() => Ok(await _db.Breeds.ToListAsync());
+    public async Task<IActionResult> GetAll()
+    {
+        var breeds = await _db.Breeds.Include(b => b.Species).ToListAsync();
+        var result = breeds.Select(b => new BreedDto { Id = b.Id, Name = b.Name, SpeciesName = b.Species?.Name ?? "Неизвестен" });
+        return Ok(result);
+    }
 }

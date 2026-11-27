@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows;
-using VetClinic.Infrastructure.Models;
+using VetClinic.Contracts.Models;
 
 namespace VetClinic.Wpf;
 
@@ -11,17 +11,17 @@ public partial class MainWindow : Window
 {
     private readonly HttpClient _httpClient;
     
-    // Коллекции для всех таблиц
-    private readonly ObservableCollection<Pet> _pets = new();
-    private readonly ObservableCollection<Owner> _owners = new();
-    private readonly ObservableCollection<PetVaccination> _pv = new();
-    private readonly ObservableCollection<Vet> _vets = new();
-    private readonly ObservableCollection<Service> _services = new();
-    private readonly ObservableCollection<Breed> _breeds = new();
-    private readonly ObservableCollection<Vaccination> _vaccinations = new();
+    // Коллекции для отображения данных (GET)
+    private readonly ObservableCollection<PetDto> _pets = new();
+    private readonly ObservableCollection<OwnerDto> _owners = new();
+    private readonly ObservableCollection<PetVaccinationDto> _pv = new();
+    private readonly ObservableCollection<VetDto> _vets = new();
+    private readonly ObservableCollection<ServiceDto> _services = new();
+    private readonly ObservableCollection<BreedDto> _breeds = new();
+    private readonly ObservableCollection<VaccinationDto> _vaccinations = new();
+    private readonly ObservableCollection<AppointmentDto> _appointments = new();
 
     // Переменные для таймера
-    private long _memBefore;
     private Stopwatch _sw = new();
 
     public MainWindow()
@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         ServicesGrid.ItemsSource = _services;
         BreedsGrid.ItemsSource = _breeds;
         VaccinationsGrid.ItemsSource = _vaccinations;
+        AppointmentsGrid.ItemsSource = _appointments;
     }
 
     // ==========================================
@@ -51,14 +52,10 @@ public partial class MainWindow : Window
     private void StopMonitoring()
     {
         _sw.Stop();
-
-        // Принудительно заставляем сборщик мусора убраться (чтобы цифры были честными)
         GC.Collect();
         GC.WaitForPendingFinalizers();
-
-        long currentMemBytes = GC.GetTotalMemory(true); // true = заставить GC почистить память перед замером
+        long currentMemBytes = GC.GetTotalMemory(true);
         double totalMb = currentMemBytes / 1024.0 / 1024.0;
-
         TxtStatus.Text = $"Время: {_sw.ElapsedMilliseconds} мс | Текущая память: {totalMb:0.0} МБ";
     }
 
@@ -71,7 +68,7 @@ public partial class MainWindow : Window
         try
         {
             _pets.Clear();
-            var res = await _httpClient.GetFromJsonAsync<List<Pet>>("api/pets");
+            var res = await _httpClient.GetFromJsonAsync<List<PetDto>>("api/pets");
             if (res != null) foreach (var i in res) _pets.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -83,7 +80,7 @@ public partial class MainWindow : Window
         StartMonitoring("Добавление питомца");
         try
         {
-            var newPet = new Pet
+            var newPet = new CreatePetDto
             {
                 Name = TxtPetName.Text,
                 Weight = decimal.TryParse(TxtPetWeight.Text, out var w) ? w : null,
@@ -91,13 +88,33 @@ public partial class MainWindow : Window
                 BreedId = int.TryParse(TxtPetBreedId.Text, out var b) ? b : null,
                 BirthDate = DpPetBirthDate.SelectedDate.HasValue ? DateOnly.FromDateTime(DpPetBirthDate.SelectedDate.Value) : null
             };
+            
             var res = await _httpClient.PostAsJsonAsync("api/pets", newPet);
             if (res.IsSuccessStatusCode)
             {
-                // Обновляем список (таймер продолжает идти)
-                _pets.Clear();
-                var loadRes = await _httpClient.GetFromJsonAsync<List<Pet>>("api/pets");
-                if (loadRes != null) foreach (var i in loadRes) _pets.Add(i);
+                BtnLoadPets_Click(sender, e); // Обновляем список
+            }
+            else
+            {
+                MessageBox.Show(await res.Content.ReadAsStringAsync());
+            }
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message); }
+        finally { StopMonitoring(); }
+    }
+
+    private async void BtnDeletePet_Click(object sender, RoutedEventArgs e)
+    {
+        StartMonitoring("Удаление питомца");
+        try
+        {
+            var selectedPet = PetsGrid.SelectedItem as PetDto;
+            if (selectedPet == null) { MessageBox.Show("Выберите питомца!"); return; }
+
+            if (MessageBox.Show($"Удалить {selectedPet.Name}?", "Подтверждение", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            {
+                var response = await _httpClient.DeleteAsync($"api/pets/{selectedPet.Id}");
+                if (response.IsSuccessStatusCode) BtnLoadPets_Click(sender, e);
             }
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -113,7 +130,7 @@ public partial class MainWindow : Window
         try
         {
             _owners.Clear();
-            var res = await _httpClient.GetFromJsonAsync<List<Owner>>("api/owners");
+            var res = await _httpClient.GetFromJsonAsync<List<OwnerDto>>("api/owners");
             if (res != null) foreach (var i in res) _owners.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -125,7 +142,7 @@ public partial class MainWindow : Window
         StartMonitoring("Добавление владельца");
         try
         {
-            var newOwner = new Owner
+            var newOwner = new CreateOwnerDto
             {
                 FullName = TxtOwnerFullName.Text,
                 Address = TxtOwnerAddress.Text,
@@ -135,9 +152,11 @@ public partial class MainWindow : Window
             var res = await _httpClient.PostAsJsonAsync("api/owners", newOwner);
             if (res.IsSuccessStatusCode)
             {
-                _owners.Clear();
-                var loadRes = await _httpClient.GetFromJsonAsync<List<Owner>>("api/owners");
-                if (loadRes != null) foreach (var i in loadRes) _owners.Add(i);
+                BtnLoadOwners_Click(sender, e);
+            }
+            else
+            {
+                MessageBox.Show(await res.Content.ReadAsStringAsync());
             }
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -153,7 +172,7 @@ public partial class MainWindow : Window
         try
         {
             _pv.Clear();
-            var res = await _httpClient.GetFromJsonAsync<List<PetVaccination>>("api/petvaccinations");
+            var res = await _httpClient.GetFromJsonAsync<List<PetVaccinationDto>>("api/petvaccinations");
             if (res != null) foreach (var i in res) _pv.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -171,20 +190,17 @@ public partial class MainWindow : Window
                 return;
             }
 
-            var newPv = new PetVaccination
+            var newPv = new CreatePetVaccinationDto
             {
                 PetId = pId,
                 VaccinationId = vId,
                 AdministeredAt = DateOnly.FromDateTime(DpPvDate.SelectedDate.Value)
-                // ExpiresAt рассчитается на сервере!
             };
 
             var res = await _httpClient.PostAsJsonAsync("api/petvaccinations", newPv);
             if (res.IsSuccessStatusCode)
             {
-                _pv.Clear();
-                var loadRes = await _httpClient.GetFromJsonAsync<List<PetVaccination>>("api/petvaccinations");
-                if (loadRes != null) foreach (var i in loadRes) _pv.Add(i);
+                BtnLoadPv_Click(sender, e);
             }
             else
             {
@@ -195,8 +211,27 @@ public partial class MainWindow : Window
         finally { StopMonitoring(); }
     }
 
+    private async void BtnDeletePv_Click(object sender, RoutedEventArgs e)
+    {
+        StartMonitoring("Удаление прививки");
+        try
+        {
+            var selectedPv = PvGrid.SelectedItem as PetVaccinationDto;
+            if (selectedPv == null) { MessageBox.Show("Выберите прививку!"); return; }
+
+            if (MessageBox.Show($"Удалить запись №{selectedPv.Id}?", "Подтверждение", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            {
+                var response = await _httpClient.DeleteAsync($"api/petvaccinations/{selectedPv.Id}");
+                if (response.IsSuccessStatusCode) BtnLoadPv_Click(sender, e);
+                else MessageBox.Show(await response.Content.ReadAsStringAsync());
+            }
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message); }
+        finally { StopMonitoring(); }
+    }
+
     // ==========================================
-    // 4. СПРАВОЧНИКИ (Врачи, Услуги, Породы, Вакцины)
+    // 4. СПРАВОЧНИКИ
     // ==========================================
     private async void BtnLoadVets_Click(object sender, RoutedEventArgs e)
     {
@@ -204,7 +239,7 @@ public partial class MainWindow : Window
         try
         {
             _vets.Clear();
-            var res = await _httpClient.GetFromJsonAsync<List<Vet>>("api/vets");
+            var res = await _httpClient.GetFromJsonAsync<List<VetDto>>("api/vets");
             if (res != null) foreach (var i in res) _vets.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -217,7 +252,7 @@ public partial class MainWindow : Window
         try
         {
             _services.Clear();
-            var res = await _httpClient.GetFromJsonAsync<List<Service>>("api/services");
+            var res = await _httpClient.GetFromJsonAsync<List<ServiceDto>>("api/services");
             if (res != null) foreach (var i in res) _services.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -230,7 +265,7 @@ public partial class MainWindow : Window
         try
         {
             _breeds.Clear();
-            var res = await _httpClient.GetFromJsonAsync<List<Breed>>("api/breeds");
+            var res = await _httpClient.GetFromJsonAsync<List<BreedDto>>("api/breeds");
             if (res != null) foreach (var i in res) _breeds.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
@@ -243,76 +278,57 @@ public partial class MainWindow : Window
         try
         {
             _vaccinations.Clear();
-            var res = await _httpClient.GetFromJsonAsync<List<Vaccination>>("api/vaccinations");
+            var res = await _httpClient.GetFromJsonAsync<List<VaccinationDto>>("api/vaccinations");
             if (res != null) foreach (var i in res) _vaccinations.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
         finally { StopMonitoring(); }
     }
 
-    private async void BtnDeletePet_Click(object sender, RoutedEventArgs e)
+    // 5. ЗАПИСИ НА ПРИЕМ
+    // ==========================================
+    private async void BtnLoadAppointments_Click(object sender, RoutedEventArgs e)
     {
-        StartMonitoring("Удаление питомца");
+        StartMonitoring("Загрузка приёмов");
         try
         {
-            // Берем выбранную строку из таблицы
-            var selectedPet = PetsGrid.SelectedItem as Pet;
-            if (selectedPet == null)
-            {
-                MessageBox.Show("Выберите питомца в таблице!");
-                return;
-            }
-
-            var result = MessageBox.Show($"Удалить питомца {selectedPet.Name}?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (result == MessageBoxResult.Yes)
-            {
-                var response = await _httpClient.DeleteAsync($"api/pets/{selectedPet.Id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    BtnLoadPets_Click(sender, e); // Обновляем таблицу
-                }
-            }
+            _appointments.Clear();
+            var res = await _httpClient.GetFromJsonAsync<List<AppointmentDto>>("api/appointments");
+            if (res != null) foreach (var i in res) _appointments.Add(i);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
         finally { StopMonitoring(); }
     }
 
-    // Удаление прививки
-    private async void BtnDeletePv_Click(object sender, RoutedEventArgs e)
+    private async void BtnAddAppointment_Click(object sender, RoutedEventArgs e)
     {
-        StartMonitoring("Удаление прививки");
+        StartMonitoring("Создание приёма");
         try
         {
-            // 1. Проверяем, что выбрано
-            var selectedPv = PvGrid.SelectedItem as PetVaccination;
-            if (selectedPv == null)
+            if (!int.TryParse(TxtAppPetId.Text, out int petId) || !int.TryParse(TxtAppVetId.Text, out int vetId) || !DpAppDate.SelectedDate.HasValue)
             {
-                MessageBox.Show("ОШИБКА: Вы не выбрали строку в таблице прививок!");
+                MessageBox.Show("Заполните ID питомца, ID врача и дату.");
                 return;
             }
 
-            MessageBox.Show($"Выбрана прививка с ID = {selectedPv.Id}. Отправляем на сервер...");
-
-            // 2. Отправляем удаление
-            var response = await _httpClient.DeleteAsync($"api/petvaccinations/{selectedPv.Id}");
-
-            // 3. Смотрим, что ответил сервер
-            if (response.IsSuccessStatusCode)
+            var newApp = new CreateAppointmentDto
             {
-                MessageBox.Show("УСПЕХ: Сервер удалил запись!");
-                BtnLoadPv_Click(sender, e); // Обновляем таблицу
+                PetId = petId,
+                VetId = vetId,
+                ScheduledAt = DpAppDate.SelectedDate.Value
+            };
+
+            var res = await _httpClient.PostAsJsonAsync("api/appointments", newApp);
+            if (res.IsSuccessStatusCode)
+            {
+                BtnLoadAppointments_Click(sender, e);
             }
             else
             {
-                var error = await response.Content.ReadAsStringAsync();
-                MessageBox.Show($"ОШИБКА СЕРВЕРА ({response.StatusCode}):\n{error}");
+                MessageBox.Show(await res.Content.ReadAsStringAsync());
             }
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"ИСКЛЮЧЕНИЕ В КОДЕ:\n{ex.Message}");
-        }
+        catch (Exception ex) { MessageBox.Show(ex.Message); }
         finally { StopMonitoring(); }
     }
-
 }

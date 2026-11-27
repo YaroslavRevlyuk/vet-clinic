@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Infrastructure.Data;
+using VetClinic.Contracts.Models;
 
 namespace VetClinic.Api.Controllers;
 
@@ -9,15 +10,13 @@ namespace VetClinic.Api.Controllers;
 public class VaccinationsController : ControllerBase
 {
     private readonly AppDbContext _db;
-
-    public VaccinationsController(AppDbContext db)
-    {
-        _db = db;
-    }
+    public VaccinationsController(AppDbContext db) => _db = db;
 
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        return Ok(await _db.Vaccinations.ToListAsync());
+        var vaccinations = await _db.Vaccinations.ToListAsync();
+        var result = vaccinations.Select(v => new VaccinationDto { Id = v.Id, Description = v.Description, ValidityPeriodDays = v.ValidityPeriodDays });
+        return Ok(result);
     }
 }

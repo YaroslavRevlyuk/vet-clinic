@@ -21,7 +21,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-
+                    
                     <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="Кличка:" Margin="0,0,5,0" VerticalAlignment="Center"/>
                         <TextBox x:Name="TxtPetName" Width="100" Margin="0,0,10,10"/>
@@ -35,18 +35,21 @@
                         <TextBox x:Name="TxtPetBreedId" Width="30" Margin="0,0,10,10"/>
                         <Button x:Name="BtnAddPet" Content="Добавить" Width="100" Height="25" Margin="0,0,0,10" Click="BtnAddPet_Click"/>
                     </WrapPanel>
-
+                    
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button x:Name="BtnLoadPets" Content="Обновить список" Width="150" Height="25" Click="BtnLoadPets_Click"/>
                         <Button x:Name="BtnDeletePet" Content="Удалить выбранного" Width="150" Height="25" Margin="10,0,0,0" Click="BtnDeletePet_Click"/>
                     </StackPanel>
-
+                    
                     <DataGrid Grid.Row="2" x:Name="PetsGrid" AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Кличка" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="Владелец" Binding="{Binding Owner.FullName}" Width="150"/>
-                            <DataGridTextColumn Header="Порода" Binding="{Binding Breed.Name}" Width="150"/>
+                            <DataGridTextColumn Header="Вес" Binding="{Binding Weight}" Width="80"/>
+                            <!-- ИЗМЕНЕНО: OwnerName и BreedName -->
+                            <DataGridTextColumn Header="Владелец" Binding="{Binding OwnerName}" Width="150"/>
+                            <DataGridTextColumn Header="Порода" Binding="{Binding BreedName}" Width="150"/>
+                            <DataGridTextColumn Header="Дата рождения" Binding="{Binding BirthDate, StringFormat=\{0:dd.MM.yyyy\}}" Width="100"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
@@ -101,24 +104,59 @@
                         <DatePicker x:Name="DpPvDate" Width="110" Margin="0,0,10,10"/>
                         <Button x:Name="BtnAddPv" Content="Добавить прививку" Width="130" Height="25" Margin="0,0,0,10" Click="BtnAddPv_Click"/>
                     </WrapPanel>
-
+                    
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button x:Name="BtnLoadPv" Content="Обновить список" Width="150" Height="25" Click="BtnLoadPv_Click"/>
                         <Button x:Name="BtnDeletePv" Content="Удалить выбранную" Width="150" Height="25" Margin="10,0,0,0" Click="BtnDeletePv_Click"/>
                     </StackPanel>
-
+                    
                     <DataGrid Grid.Row="2" x:Name="PvGrid" AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
-                            <DataGridTextColumn Header="Питомец" Binding="{Binding Pet.Name}" Width="150"/>
-                            <DataGridTextColumn Header="Вакцина" Binding="{Binding Vaccination.Description}" Width="200"/>
+                            <!-- ИЗМЕНЕНО: PetName и VaccinationName вместо Pet.Name и Vaccination.Description -->
+                            <DataGridTextColumn Header="Питомец" Binding="{Binding PetName}" Width="150"/>
+                            <DataGridTextColumn Header="Вакцина" Binding="{Binding VaccinationName}" Width="200"/>
                             <DataGridTextColumn Header="Дата прививки" Binding="{Binding AdministeredAt, StringFormat=\{0:dd.MM.yyyy\}}" Width="120"/>
                             <DataGridTextColumn Header="Годен до" Binding="{Binding ExpiresAt, StringFormat=\{0:dd.MM.yyyy\}}" Width="120"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </TabItem>
+            <TabItem Header="Приёмы">
+                <Grid Margin="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
+                    <!-- Форма создания записи -->
+                    <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="ID Питомца:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="TxtAppPetId" Width="50" Margin="0,0,10,10"/>
+                        <TextBlock Text="ID Врача:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="TxtAppVetId" Width="50" Margin="0,0,10,10"/>
+                        <TextBlock Text="Дата и время:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <DatePicker x:Name="DpAppDate" Width="110" Margin="0,0,10,10"/>
+                        <Button x:Name="BtnAddAppointment" Content="Создать запись" Width="130" Height="25" Margin="0,0,0,10" Click="BtnAddAppointment_Click"/>
+                    </WrapPanel>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button x:Name="BtnLoadAppointments" Content="Обновить очередь" Width="150" Height="25" Click="BtnLoadAppointments_Click"/>
+                    </StackPanel>
+
+                    <!-- Таблица записей -->
+                    <DataGrid Grid.Row="2" x:Name="AppointmentsGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Питомец" Binding="{Binding PetName}" Width="150"/>
+                            <DataGridTextColumn Header="Врач" Binding="{Binding VetName}" Width="200"/>
+                            <DataGridTextColumn Header="Дата и время" Binding="{Binding ScheduledAt, StringFormat=\{0:dd.MM.yyyy HH:mm\}}" Width="150"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
             <!-- 4. СПРАВОЧНИКИ -->
             <TabItem Header="Справочники">
                 <Grid Margin="5">
@@ -161,7 +199,8 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Название породы" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="Вид" Binding="{Binding Species.Name}" Width="150"/>
+                            <!-- ИЗМЕНЕНО: SpeciesName вместо Species.Name -->
+                            <DataGridTextColumn Header="Вид" Binding="{Binding SpeciesName}" Width="150"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
