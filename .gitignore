@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 appsettings.Development.json
 *.local.json
+
+backups/
+Backups/
