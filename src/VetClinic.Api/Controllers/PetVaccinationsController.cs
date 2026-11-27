@@ -6,7 +6,7 @@ using VetClinic.Infrastructure.Models;
 namespace VetClinic.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/petvaccinations")]
 public class PetVaccinationsController : ControllerBase
 {
     private readonly AppDbContext _db;
@@ -47,5 +47,16 @@ public class PetVaccinationsController : ControllerBase
         await _db.SaveChangesAsync();
         
         return Ok(record);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var record = await _db.PetVaccinations.FindAsync(id);
+        if (record == null) return NotFound();
+
+        _db.PetVaccinations.Remove(record);
+        await _db.SaveChangesAsync();
+        return NoContent();
     }
 }

@@ -5,15 +5,15 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:VetClinic.Wpf"
         mc:Ignorable="d"
-        Title="Ветклиника - Питомцы" Height="450" Width="800">
-    <Grid Margin="10">
+        Title="Ветклиника - Администрирование" Height="650" Width="1100">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <TabControl Grid.Row="0" Margin="5">
-            <!-- 1. ПИТОМЦЫ (как было) -->
+            <!-- 1. ПИТОМЦЫ -->
             <TabItem Header="Питомцы">
                 <Grid Margin="5">
                     <Grid.RowDefinitions>
@@ -21,6 +21,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
+
                     <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="Кличка:" Margin="0,0,5,0" VerticalAlignment="Center"/>
                         <TextBox x:Name="TxtPetName" Width="100" Margin="0,0,10,10"/>
@@ -34,9 +35,12 @@
                         <TextBox x:Name="TxtPetBreedId" Width="30" Margin="0,0,10,10"/>
                         <Button x:Name="BtnAddPet" Content="Добавить" Width="100" Height="25" Margin="0,0,0,10" Click="BtnAddPet_Click"/>
                     </WrapPanel>
+
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button x:Name="BtnLoadPets" Content="Обновить список" Width="150" Height="25" Click="BtnLoadPets_Click"/>
+                        <Button x:Name="BtnDeletePet" Content="Удалить выбранного" Width="150" Height="25" Margin="10,0,0,0" Click="BtnDeletePet_Click"/>
                     </StackPanel>
+
                     <DataGrid Grid.Row="2" x:Name="PetsGrid" AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
@@ -48,7 +52,7 @@
                 </Grid>
             </TabItem>
 
-            <!-- 2. ВЛАДЕЛЬЦЫ (как было) -->
+            <!-- 2. ВЛАДЕЛЬЦЫ -->
             <TabItem Header="Владельцы">
                 <Grid Margin="5">
                     <Grid.RowDefinitions>
@@ -80,7 +84,7 @@
                 </Grid>
             </TabItem>
 
-            <!-- 3. ВАКЦИНАЦИИ (ФАКТЫ) -->
+            <!-- 3. ПРИВИВКИ -->
             <TabItem Header="Прививки питомцев">
                 <Grid Margin="5">
                     <Grid.RowDefinitions>
@@ -97,9 +101,12 @@
                         <DatePicker x:Name="DpPvDate" Width="110" Margin="0,0,10,10"/>
                         <Button x:Name="BtnAddPv" Content="Добавить прививку" Width="130" Height="25" Margin="0,0,0,10" Click="BtnAddPv_Click"/>
                     </WrapPanel>
+
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button x:Name="BtnLoadPv" Content="Обновить список" Width="150" Height="25" Click="BtnLoadPv_Click"/>
+                        <Button x:Name="BtnDeletePv" Content="Удалить выбранную" Width="150" Height="25" Margin="10,0,0,0" Click="BtnDeletePv_Click"/>
                     </StackPanel>
+
                     <DataGrid Grid.Row="2" x:Name="PvGrid" AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
@@ -112,7 +119,7 @@
                 </Grid>
             </TabItem>
 
-            <!-- 4. СПРАВОЧНИКИ (ВРАЧИ И УСЛУГИ) -->
+            <!-- 4. СПРАВОЧНИКИ -->
             <TabItem Header="Справочники">
                 <Grid Margin="5">
                     <Grid.RowDefinitions>
@@ -126,22 +133,20 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Врачи -->
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
                         <Button x:Name="BtnLoadVets" Content="Загрузить Врачей" Width="150" Height="25" Click="BtnLoadVets_Click"/>
                     </StackPanel>
-                    <DataGrid Grid.Row="1" x:Name="VetsGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,0,0,10" MaxHeight="150">
+                    <DataGrid Grid.Row="1" x:Name="VetsGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,0,0,10" MaxHeight="120">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="ФИО Врача" Binding="{Binding FullName}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Услуги -->
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,5">
                         <Button x:Name="BtnLoadServices" Content="Загрузить Услуги" Width="150" Height="25" Click="BtnLoadServices_Click"/>
                     </StackPanel>
-                    <DataGrid Grid.Row="3" x:Name="ServicesGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,0,0,10" MaxHeight="150">
+                    <DataGrid Grid.Row="3" x:Name="ServicesGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,0,0,10" MaxHeight="120">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
@@ -149,11 +154,10 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Породы -->
                     <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,5">
                         <Button x:Name="BtnLoadBreeds" Content="Загрузить Породы" Width="150" Height="25" Click="BtnLoadBreeds_Click"/>
                     </StackPanel>
-                    <DataGrid Grid.Row="5" x:Name="BreedsGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,0,0,10" MaxHeight="150">
+                    <DataGrid Grid.Row="5" x:Name="BreedsGrid" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,0,0,10" MaxHeight="120">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Название породы" Binding="{Binding Name}" Width="*"/>
@@ -161,11 +165,10 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Вакцины -->
                     <StackPanel Grid.Row="6" Orientation="Horizontal" Margin="0,0,0,5">
                         <Button x:Name="BtnLoadVaccinations" Content="Загрузить Вакцины" Width="150" Height="25" Click="BtnLoadVaccinations_Click"/>
                     </StackPanel>
-                    <DataGrid Grid.Row="7" x:Name="VaccinationsGrid" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="150">
+                    <DataGrid Grid.Row="7" x:Name="VaccinationsGrid" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="120">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Название вакцины" Binding="{Binding Description}" Width="*"/>

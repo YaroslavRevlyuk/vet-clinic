@@ -45,16 +45,21 @@ public partial class MainWindow : Window
     private void StartMonitoring(string actionName)
     {
         TxtStatus.Text = $"Выполняется: {actionName}...";
-        _memBefore = GC.GetTotalMemory(false) / 1024 / 1024;
         _sw = Stopwatch.StartNew();
     }
 
     private void StopMonitoring()
     {
         _sw.Stop();
-        long memAfter = GC.GetTotalMemory(false) / 1024 / 1024;
-        long memDiff = memAfter - _memBefore;
-        TxtStatus.Text = $"Последняя операция: {_sw.ElapsedMilliseconds} мс | RAM: {memDiff:+0;-0;0} МБ (Всего: {memAfter} МБ)";
+
+        // Принудительно заставляем сборщик мусора убраться (чтобы цифры были честными)
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+
+        long currentMemBytes = GC.GetTotalMemory(true); // true = заставить GC почистить память перед замером
+        double totalMb = currentMemBytes / 1024.0 / 1024.0;
+
+        TxtStatus.Text = $"Время: {_sw.ElapsedMilliseconds} мс | Текущая память: {totalMb:0.0} МБ";
     }
 
     // ==========================================
@@ -244,4 +249,70 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message); }
         finally { StopMonitoring(); }
     }
+
+    private async void BtnDeletePet_Click(object sender, RoutedEventArgs e)
+    {
+        StartMonitoring("Удаление питомца");
+        try
+        {
+            // Берем выбранную строку из таблицы
+            var selectedPet = PetsGrid.SelectedItem as Pet;
+            if (selectedPet == null)
+            {
+                MessageBox.Show("Выберите питомца в таблице!");
+                return;
+            }
+
+            var result = MessageBox.Show($"Удалить питомца {selectedPet.Name}?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (result == MessageBoxResult.Yes)
+            {
+                var response = await _httpClient.DeleteAsync($"api/pets/{selectedPet.Id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    BtnLoadPets_Click(sender, e); // Обновляем таблицу
+                }
+            }
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message); }
+        finally { StopMonitoring(); }
+    }
+
+    // Удаление прививки
+    private async void BtnDeletePv_Click(object sender, RoutedEventArgs e)
+    {
+        StartMonitoring("Удаление прививки");
+        try
+        {
+            // 1. Проверяем, что выбрано
+            var selectedPv = PvGrid.SelectedItem as PetVaccination;
+            if (selectedPv == null)
+            {
+                MessageBox.Show("ОШИБКА: Вы не выбрали строку в таблице прививок!");
+                return;
+            }
+
+            MessageBox.Show($"Выбрана прививка с ID = {selectedPv.Id}. Отправляем на сервер...");
+
+            // 2. Отправляем удаление
+            var response = await _httpClient.DeleteAsync($"api/petvaccinations/{selectedPv.Id}");
+
+            // 3. Смотрим, что ответил сервер
+            if (response.IsSuccessStatusCode)
+            {
+                MessageBox.Show("УСПЕХ: Сервер удалил запись!");
+                BtnLoadPv_Click(sender, e); // Обновляем таблицу
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                MessageBox.Show($"ОШИБКА СЕРВЕРА ({response.StatusCode}):\n{error}");
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"ИСКЛЮЧЕНИЕ В КОДЕ:\n{ex.Message}");
+        }
+        finally { StopMonitoring(); }
+    }
+
 }
