@@ -51,4 +51,16 @@ public class PetsController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
     }
+
+    [HttpPut("{id}/weight")]
+    public async Task<IActionResult> UpdateWeight(int id, [FromBody] UpdatePetWeightDto dto)
+    {
+        var pet = await _db.Pets.FindAsync(id);
+        if (pet == null) return NotFound(new { message = "Питомец не найден" });
+
+        pet.Weight = dto.Weight;
+        await _db.SaveChangesAsync();
+        
+        return NoContent(); // 204 - успешно обновлено
+    }
 }

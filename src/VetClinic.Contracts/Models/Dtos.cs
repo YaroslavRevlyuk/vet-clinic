@@ -99,3 +99,8 @@ public class CreateAppointmentDto
     public int VetId { get; set; }
     public DateTime ScheduledAt { get; set; }
 }
+
+public class UpdatePetWeightDto
+{
+    public decimal? Weight { get; set; }
+}

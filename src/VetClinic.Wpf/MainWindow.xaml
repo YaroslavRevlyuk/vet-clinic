@@ -18,10 +18,16 @@
                 <Grid Margin="5">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <!-- 0: Форма добавления -->
                         <RowDefinition Height="Auto"/>
+                        <!-- 1: Кнопки обновить/удалить -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- 2: Панель редактирования веса -->
                         <RowDefinition Height="*"/>
+                        <!-- 3: Таблица -->
                     </Grid.RowDefinitions>
-                    
+
+                    <!-- Форма добавления -->
                     <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="Кличка:" Margin="0,0,5,0" VerticalAlignment="Center"/>
                         <TextBox x:Name="TxtPetName" Width="100" Margin="0,0,10,10"/>
@@ -35,18 +41,26 @@
                         <TextBox x:Name="TxtPetBreedId" Width="30" Margin="0,0,10,10"/>
                         <Button x:Name="BtnAddPet" Content="Добавить" Width="100" Height="25" Margin="0,0,0,10" Click="BtnAddPet_Click"/>
                     </WrapPanel>
-                    
+
+                    <!-- Кнопки управления -->
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button x:Name="BtnLoadPets" Content="Обновить список" Width="150" Height="25" Click="BtnLoadPets_Click"/>
                         <Button x:Name="BtnDeletePet" Content="Удалить выбранного" Width="150" Height="25" Margin="10,0,0,0" Click="BtnDeletePet_Click"/>
                     </StackPanel>
-                    
-                    <DataGrid Grid.Row="2" x:Name="PetsGrid" AutoGenerateColumns="False" IsReadOnly="True">
+
+                    <!-- Панель редактирования веса (ВОТ ОНА, в строке 2) -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Новый вес для выбранного:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="TxtEditWeight" Width="60" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                        <Button x:Name="BtnUpdateWeight" Content="Сохранить вес" Width="120" Height="25" Click="BtnUpdateWeight_Click"/>
+                    </StackPanel>
+
+                    <!-- Таблица (в строке 3) -->
+                    <DataGrid Grid.Row="3" x:Name="PetsGrid" AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Кличка" Binding="{Binding Name}" Width="*"/>
                             <DataGridTextColumn Header="Вес" Binding="{Binding Weight}" Width="80"/>
-                            <!-- ИЗМЕНЕНО: OwnerName и BreedName -->
                             <DataGridTextColumn Header="Владелец" Binding="{Binding OwnerName}" Width="150"/>
                             <DataGridTextColumn Header="Порода" Binding="{Binding BreedName}" Width="150"/>
                             <DataGridTextColumn Header="Дата рождения" Binding="{Binding BirthDate, StringFormat=\{0:dd.MM.yyyy\}}" Width="100"/>
@@ -217,11 +231,5 @@
                 </Grid>
             </TabItem>
         </TabControl>
-
-        <StatusBar Grid.Row="1" Background="#EFEFEF" Height="30">
-            <StatusBarItem>
-                <TextBlock x:Name="TxtStatus" Text="Готов к работе" FontWeight="Bold" Foreground="#333333"/>
-            </StatusBarItem>
-        </StatusBar>
     </Grid>
 </Window>

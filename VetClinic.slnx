@@ -6,4 +6,8 @@
     <Project Path="src/VetClinic.Infrastructure/VetClinic.Infrastructure.csproj" />
     <Project Path="src/VetClinic.Wpf/VetClinic.Wpf.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VetClinic.UiTests/VetClinic.UiTests.csproj" />
+    <Project Path="tests/VetClinic.UnitTests/VetClinic.UnitTests.csproj" />
+  </Folder>
 </Solution>
